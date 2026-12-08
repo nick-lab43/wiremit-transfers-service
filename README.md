@@ -37,3 +37,16 @@ A lightweight **React 19 + TypeScript + Tailwind CSS** operations console is inc
    cd frontend
    npm install
    npm run dev
+   
+## Where I Chose to Focus & Why
+
+For a money transfer microservice, correctness, data integrity, and operational reliability matter far more than boilerplate complexity. I prioritized four core areas:
+
+1. **Financial Precision & Domain Correctness (`FeeCalculator` & `BigDecimal`)**
+   - **Why:** Binary floating-point math (`double`/`float`) introduces subtle rounding drift in monetary calculations. Using `java.math.BigDecimal` (`RoundingMode.HALF_UP`) paired with `NUMERIC(12, 2)` in PostgreSQL guarantees exact cents across fee calculation, minimums (`$2.00`), and totals.
+2. **Defense-in-Depth Data Integrity (Database + Application Validation)**
+   - **Why:** Application validation alone can be bypassed by direct SQL scripts or concurrent requests. Enforcing invariants at both layers—Bean Validation / service checks in Java plus PostgreSQL `CHECK` constraints (`amount` limits, `fee >= 2.00`, `total = amount + fee`, valid status enums) and foreign keys—ensures the ledger cannot enter an invalid state.
+3. **Concurrency-Safe State Transitions (`PATCH /transfers/{id}/cancel`)**
+   - **Why:** Payment state machines are prone to race conditions if a transfer is processed while a cancellation request arrives. Instead of a read-then-write check in memory, cancellation executes an atomic conditional update (`UPDATE transfers SET status = 'CANCELLED' WHERE id = :id AND status = 'PENDING'`) so only genuinely pending transfers transition.
+4. **Transparent SQL & Reproducible Delivery (`JdbcClient`, Docker Compose, CI)**
+   - **Why:** Spring's `JdbcClient` with explicit parameterized SQL keeps queries readable, auditable, and easy to tune without hidden ORM overhead. Pairing a multi-stage Docker build, health-checked PostgreSQL initialization, automated JUnit/MockMvc tests, and GitHub Actions CI ensures any reviewer can clone and verify the system in one command.
