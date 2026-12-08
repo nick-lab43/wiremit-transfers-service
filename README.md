@@ -4,6 +4,7 @@ A containerized money transfer REST API built with **Java 21**, **Spring Boot 3.
 
 ## Project Structure
 
+```text
 wiremit-transfers-service/
 ├── .github/workflows/ci.yml   # GitHub Actions CI pipeline (tests + Docker build)
 ├── db/
@@ -24,6 +25,7 @@ wiremit-transfers-service/
 ├── Dockerfile                 # Multi-stage Docker build (Maven + Temurin JRE)
 ├── docker-compose.yml         # Full stack orchestration (API + PostgreSQL)
 └── .env.example               # Environment variable template
+```
 
 ## Frontend Dashboard (Optional Showcase)
 
